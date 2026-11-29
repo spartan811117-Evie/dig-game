@@ -6,7 +6,8 @@
 <meta name="theme-color" content="#1a1410">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<title>Under the Street</title>
+<meta name="game-version" content="2">
+<title>Under the Street v2</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231a1410'/%3E%3Cpolygon points='16,4 22,28 16,24 10,28' fill='%23e8a05c'/%3E%3C/svg%3E">
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
@@ -32,10 +33,12 @@
     margin-bottom: 4px; gap: 8px;
   }
   h1 { font-size: 1.02rem; color: #e8a05c; white-space: nowrap; }
-  .stats { display: flex; gap: 7px; font-size: 0.72rem; color: #a89078; white-space: nowrap; flex-wrap: wrap; justify-content: flex-end; }
+  h1 .ver { font-size: 0.68em; color: #f0c040; margin-left: 3px; vertical-align: super; }
+  .stats { display: flex; gap: 6px; font-size: 0.68rem; color: #a89078; white-space: nowrap; flex-wrap: wrap; justify-content: flex-end; }
   .stats b { color: #e8d5c0; }
   .stats b.low { color: #e07050; }
   .stats b.hot { color: #f0c040; }
+  .stats b.ok { color: #8fe07a; }
   .toolbar { width: 100%; max-width: 440px; display: flex; gap: 8px; margin-bottom: 6px; }
   button {
     font: inherit; font-weight: 700; color: #e8a05c;
@@ -66,6 +69,16 @@
     transition: opacity 0.15s linear, transform 0.15s ease-out;
   }
   #fxLabel.show { opacity: 1; transform: scale(1); }
+  #skipBtn {
+    display: none;
+    position: absolute;
+    right: 8px; bottom: 8px;
+    z-index: 6;
+    padding: 6px 12px;
+    font-size: 0.78rem;
+    background: rgba(58,40,24,0.92);
+  }
+  #skipBtn.show { display: block; }
   .controls {
     width: 100%; max-width: 440px;
     display: flex; justify-content: center; align-items: center;
@@ -131,11 +144,13 @@
 </head>
 <body>
   <header>
-    <h1>Under the Street</h1>
+    <h1>Under the Street <span class="ver">v2</span></h1>
     <div class="stats">
       <div>Lv <b id="level">1</b></div>
       <div>Time <b id="timer">0:00</b></div>
       <div>Depth <b id="depth">—</b></div>
+      <div>Rod <b id="rod">—</b></div>
+      <div>Bend <b id="bend">—</b></div>
       <div>Strikes <b id="strikes">0/2</b></div>
     </div>
   </header>
@@ -147,6 +162,7 @@
   <div id="gameWrap">
     <canvas id="view" width="400" height="520"></canvas>
     <div id="fxLabel"></div>
+    <button type="button" id="skipBtn">Skip</button>
   </div>
   <div class="controls">
     <div class="dpad">
@@ -163,11 +179,11 @@
       <button type="button" id="potholeBtn">Pothole</button>
     </div>
   </div>
-  <p class="hint" id="hint">Hold BORE to push the head. L/R steers, U/D changes depth. Pothole daylights nearby lines for 3 seconds.</p>
+  <p class="hint" id="hint">Hold BORE to push rod. L/R steers, U/D changes pitch. About 10% bend per rod is the rating — 18% snaps it.</p>
 
   <div class="overlay show" id="titleOverlay">
     <div class="card" id="titleCard">
-      <h2>Under the Street</h2>
+      <h2>Under the Street <span class="ver">v2</span></h2>
       <p>Steer a bore head from the pit to the far side without hitting a utility. Paint and flags show the marks — the real line can sit up to <b style="color:#e8d5c0">2 feet</b> off, and marks don't tell you the depth.</p>
       <div class="legend">
         <div><i style="background:#e31321"></i>Red — Electric</div>
@@ -177,7 +193,7 @@
         <div><i style="background:#12a85a"></i>Green — Sewer</div>
         <div><i style="background:#9b3de0"></i>Purple — Reclaimed</div>
       </div>
-      <p>Pothole (daylight) a line when you're unsure. Two strikes and the job's a wrap.</p>
+      <p>Each 10-foot rod can take about <b style="color:#8fe07a">10%</b> of bend (1 foot of deflection). You can push it, but <b style="color:#e07050">18%</b> snaps the rod and the bore is lost. Pothole a line when you're unsure. Two strikes and the job's a wrap.</p>
       <button type="button" id="howBtn">How to play</button>
       <button type="button" id="startBtn">Start the bore</button>
     </div>
@@ -187,8 +203,8 @@
     <div class="card">
       <h2>How to play</h2>
       <p style="text-align:left">
-        <b style="color:#e8d5c0">Hold BORE</b> (or Space) to push the head forward. Arrow keys or the pad: <b style="color:#e8d5c0">L/R</b> steers, <b style="color:#e8d5c0">U/D</b> goes shallower or deeper. On a phone you can also drag on the map while boring.<br><br>
-        Mains run with the street — you have to go over or under them. Laterals run toward the house — steer around those, and remember the 2-foot tolerance zone.<br><br>
+        <b style="color:#e8d5c0">Hold BORE</b> (or Space) to push rod. The head follows the string — you can't sidestep. Arrow keys or the pad: <b style="color:#e8d5c0">L/R</b> steers, <b style="color:#e8d5c0">U/D</b> changes pitch. On a phone, drag on the map like a joystick while boring. <b style="color:#e8d5c0">Z</b> pulls back along the hole.<br><br>
+        Mains run with the street — you have to go over or under them. Laterals run toward the house — plan the steer early, because each rod only takes about 10% of grade change (1 foot in 10). The stress gauge goes green, then yellow, then red. Hold a hard turn too long and you'll hear it: <b style="color:#e07050">18% snaps a rod</b> and the bore is lost.<br><br>
         <b style="color:#8fe07a">Pothole</b> (or P) cuts a small hole and shows the exact position and depth of nearby lines for 3 seconds. Uses are limited.<br><br>
         Don't break out in the roadway. Come up in the far pit — a house drop or a pedestal.
       </p>
@@ -234,6 +250,15 @@
   const POTHOLE_R = 9;
   const POTHOLE_T = 3.0;
   const MAX_OFF = 2.0;
+  const VERSION = "2.0";
+  const ROD_LEN = 10;
+  const SAFE_BEND = 10;
+  const YELLOW_BEND = 10;
+  const RED_BEND = 14.5;
+  const SNAP_BEND = 18;
+  const CRAWL = 4.6;
+  const INTRO_MS = 3400;
+  const TURN_RATE = 0.0905;
 
   const canvas = document.getElementById("view");
   const wrap = document.getElementById("gameWrap");
@@ -242,12 +267,15 @@
     level: document.getElementById("level"),
     timer: document.getElementById("timer"),
     depth: document.getElementById("depth"),
+    rod: document.getElementById("rod"),
+    bend: document.getElementById("bend"),
     strikes: document.getElementById("strikes"),
     pothole: document.getElementById("potholeBtn"),
     bore: document.getElementById("boreBtn"),
     hint: document.getElementById("hint"),
     mute: document.getElementById("muteBtn"),
     fx: document.getElementById("fxLabel"),
+    skip: document.getElementById("skipBtn"),
     title: document.getElementById("titleOverlay"),
     how: document.getElementById("howOverlay"),
     end: document.getElementById("endOverlay"),
@@ -286,6 +314,41 @@
     if (len2 > 1e-8) t = clamp(((px - ax) * abx + (py - ay) * aby) / len2, 0, 1);
     const x = ax + abx * t, y = ay + aby * t;
     return Math.hypot(px - x, py - y);
+  }
+  function smoothstep(t) { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); }
+  function vlen(x, y, z) { return Math.hypot(x, y, z || 0); }
+  function vnorm(x, y, z) {
+    const L = Math.hypot(x, y, z) || 1e-9;
+    return { hx: x / L, hy: y / L, hz: z / L };
+  }
+  function vdot(a, b) { return a.hx * b.hx + a.hy * b.hy + a.hz * b.hz; }
+  function bendPct(a, b) {
+    const d = clamp(vdot(a, b), -1, 1);
+    return 100 * Math.sqrt(Math.max(0, 1 - d * d));
+  }
+  function yawBy(h, ang) {
+    const c = Math.cos(ang), s = Math.sin(ang);
+    return { hx: h.hx * c + h.hy * s, hy: h.hy * c - h.hx * s, hz: h.hz };
+  }
+  function pitchBy(h, ang) {
+    const horiz = Math.hypot(h.hx, h.hy) || 1e-9;
+    const c = Math.cos(ang), s = Math.sin(ang);
+    const nh = horiz * c - h.hz * s;
+    const nz = horiz * s + h.hz * c;
+    const sc = nh / horiz;
+    return vnorm(h.hx * sc, h.hy * sc, nz);
+  }
+  function clampHeading(h) {
+    let n = vnorm(h.hx, h.hy, h.hz);
+    if (n.hy < 0.22) {
+      n.hy = 0.22;
+      n = vnorm(n.hx, n.hy, n.hz);
+    }
+    if (Math.abs(n.hz) > 0.55) {
+      n.hz = clamp(n.hz, -0.55, 0.55);
+      n = vnorm(n.hx, n.hy, n.hz);
+    }
+    return n;
   }
 
   /* ---------- audio ---------- */
@@ -350,10 +413,16 @@
   function sfxStrike() { noiseBurst(0.35, 0.18); beep(180, 0.4, "sawtooth", 0.1, 70); setTimeout(() => beep(140, 0.5, "square", 0.08, 60), 80); }
   function sfxPothole() { noiseBurst(0.22, 0.14); beep(220, 0.12, "triangle", 0.05, 140); }
   function sfxBreakout() { noiseBurst(0.4, 0.2); beep(90, 0.5, "sawtooth", 0.12, 40); }
+  function sfxRod() { beep(520, 0.06, "square", 0.04); beep(180, 0.08, "triangle", 0.03); }
+  function sfxSnap() {
+    noiseBurst(0.28, 0.22);
+    beep(520, 0.12, "square", 0.12, 90);
+    setTimeout(() => beep(140, 0.55, "sawtooth", 0.12, 40), 60);
+  }
+  function sfxWarn() { beep(340, 0.08, "square", 0.05); }
 
   /* ---------- input ---------- */
-  const input = { left: false, right: false, up: false, down: false, bore: false, reverse: false };
-  const keys = new Set();
+  const input = { left: false, right: false, up: false, down: false, bore: false, reverse: false, steerX: 0, steerZ: 0 };
   function bindHold(node, set) {
     const on = (e) => { e.preventDefault(); set(true); };
     const off = (e) => { e.preventDefault(); set(false); };
@@ -369,8 +438,11 @@
   bindHold(el.bore, v => { input.bore = v; el.bore.classList.toggle("held", v); });
 
   window.addEventListener("keydown", (e) => {
-    keys.add(e.key);
     if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", " "].includes(e.key)) e.preventDefault();
+    if (state.mode === "intro" && (e.key === " " || e.key === "Enter" || e.key === "Escape")) {
+      skipIntro();
+      return;
+    }
     if (e.key === " " || e.key === "Shift") { input.bore = true; el.bore.classList.add("held"); }
     if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") input.left = true;
     if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") input.right = true;
@@ -381,7 +453,6 @@
     if (e.key === "m" || e.key === "M") toggleMute();
   });
   window.addEventListener("keyup", (e) => {
-    keys.delete(e.key);
     if (e.key === " " || e.key === "Shift") { input.bore = false; el.bore.classList.remove("held"); }
     if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") input.left = false;
     if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") input.right = false;
@@ -390,40 +461,43 @@
     if (e.key === "z" || e.key === "Z" || e.key === "Control") input.reverse = false;
   });
 
-  let pointerId = null, lastPX = 0, lastPY = 0;
+  let pointerId = null, stickX = 0, stickY = 0;
   canvas.addEventListener("pointerdown", (e) => {
+    if (state.mode === "intro") { skipIntro(); return; }
     if (state.mode !== "play") return;
     pointerId = e.pointerId;
-    lastPX = e.clientX; lastPY = e.clientY;
+    stickX = e.clientX; stickY = e.clientY;
     input.bore = true; el.bore.classList.add("held");
     canvas.setPointerCapture(e.pointerId);
   });
   canvas.addEventListener("pointermove", (e) => {
     if (e.pointerId !== pointerId || state.mode !== "play") return;
-    const dx = e.clientX - lastPX, dy = e.clientY - lastPY;
-    lastPX = e.clientX; lastPY = e.clientY;
-    const cam = camera();
-    const fx = dx / cam.s, fy = -dy / cam.s;
-    state.x = clamp(state.x + fx * 0.85, 1.2, state.world.w - 1.2);
-    state.z = clamp(state.z - fy * 0.55, 0.2, 8.6);
+    const dx = e.clientX - stickX, dy = e.clientY - stickY;
+    const dead = 12, span = 46;
+    const ax = Math.abs(dx) < dead ? 0 : (dx - Math.sign(dx) * dead) / span;
+    const ay = Math.abs(dy) < dead ? 0 : (dy - Math.sign(dy) * dead) / span;
+    input.steerX = clamp(ax, -1, 1);
+    input.steerZ = clamp(ay, -1, 1);
   });
   function endPtr(e) {
     if (e.pointerId !== pointerId) return;
     pointerId = null;
     input.bore = false; el.bore.classList.remove("held");
+    input.steerX = 0; input.steerZ = 0;
   }
   canvas.addEventListener("pointerup", endPtr);
   canvas.addEventListener("pointercancel", endPtr);
+  el.skip.addEventListener("click", (e) => { e.preventDefault(); skipIntro(); });
 
   /* ---------- level gen ---------- */
   function makeWorld(level) {
     const w = 32;
-    const h = 46 + Math.min(8, (level - 1) * 2);
+    const h = 50 + Math.min(8, (level - 1) * 2);
     return {
       w, h,
       yard0: 0,
-      walk0: 6.4,
-      street0: 8.6,
+      walk0: 9.0,
+      street0: 11.2,
       street1: h - 10.2,
       walk1: h - 8.0,
       yard1: h
@@ -447,6 +521,109 @@
     return false;
   }
 
+  function blockedAt(world, lines, x, y, z) {
+    if (x < 1.15 || x > world.w - 1.15 || y < 1.0 || y > world.h - 1.0) return "bounds";
+    if (z < 0.18 || z > 8.7) return "depth";
+    if (y >= world.street0 && y <= world.street1 && z < 0.45) return "breakout";
+    for (const L of lines) {
+      const d = segDist(x, y, L.ax, L.ay, L.bx, L.by);
+      if (d < L.r + HEAD_R && Math.abs(z - L.z) < L.r + HEAD_R + CLEAR) return L;
+    }
+    return null;
+  }
+
+  function sampleActions(maxSin) {
+    const acts = [{ ux: 0, uz: 0, mag: 0 }];
+    const rings = [0.45 * maxSin, 0.75 * maxSin, maxSin];
+    const steps = 12;
+    for (const mag of rings) {
+      for (let i = 0; i < steps; i++) {
+        const a = (i / steps) * Math.PI * 2;
+        acts.push({ ux: Math.cos(a), uz: Math.sin(a), mag });
+      }
+    }
+    return acts;
+  }
+
+  function applyDeflect(dir, ux, uz, mag) {
+    let e1x = dir.hy, e1y = -dir.hx, e1z = 0;
+    let L1 = Math.hypot(e1x, e1y, e1z);
+    if (L1 < 1e-5) { e1x = 1; e1y = 0; e1z = 0; L1 = 1; }
+    e1x /= L1; e1y /= L1; e1z /= L1;
+    let e2x = dir.hy * e1z - dir.hz * e1y;
+    let e2y = dir.hz * e1x - dir.hx * e1z;
+    let e2z = dir.hx * e1y - dir.hy * e1x;
+    const L2 = Math.hypot(e2x, e2y, e2z) || 1;
+    e2x /= L2; e2y /= L2; e2z /= L2;
+    return clampHeading(vnorm(
+      dir.hx + mag * (ux * e1x + uz * e2x),
+      dir.hy + mag * (ux * e1y + uz * e2y),
+      dir.hz + mag * (ux * e1z + uz * e2z)
+    ));
+  }
+
+  function solvePath(world, lines, start, target, maxBend) {
+    const maxSin = maxBend / 100;
+    const acts = sampleActions(maxSin);
+    const startDir = { hx: 0, hy: 1, hz: 0 };
+    const q = [{ x: start.x, y: start.y, z: start.z, dir: startDir, rods: 0, prev: -1 }];
+    const seen = new Set();
+    function key(s) {
+      return [
+        Math.round(s.x * 2),
+        Math.round(s.y * 1),
+        Math.round(s.z * 2),
+        Math.round(Math.atan2(s.dir.hx, s.dir.hy) * 8),
+        Math.round(s.dir.hz * 8)
+      ].join(",");
+    }
+    seen.add(key(q[0]));
+    const maxRods = 8;
+    const maxNodes = 5000;
+    for (let i = 0; i < q.length && i < maxNodes; i++) {
+      const s = q[i];
+      if (Math.hypot(s.x - target.x, s.y - target.y) <= 2.15 && s.y >= target.y - 1.6) {
+        const pts = [];
+        let c = s;
+        while (c) { pts.push({ x: c.x, y: c.y, z: c.z }); c = c.prev >= 0 ? q[c.prev] : null; }
+        pts.reverse();
+        return { ok: true, rods: s.rods, pts };
+      }
+      if (s.rods >= maxRods) continue;
+      for (let a = 0; a < acts.length; a++) {
+        const act = acts[a];
+        const nd = applyDeflect(s.dir, act.ux, act.uz, act.mag);
+        if (bendPct(s.dir, nd) > maxBend + 0.05) continue;
+        let nx = s.x, ny = s.y, nz = s.z, hit = false, reached = false;
+        const steps = 8, stepL = ROD_LEN / steps;
+        for (let k = 1; k <= steps; k++) {
+          nx = s.x + nd.hx * stepL * k;
+          ny = s.y + nd.hy * stepL * k;
+          nz = s.z + nd.hz * stepL * k;
+          if (blockedAt(world, lines, nx, ny, nz)) { hit = true; break; }
+          if (Math.hypot(nx - target.x, ny - target.y) <= 2.15 && ny >= target.y - 1.6) {
+            reached = true;
+            break;
+          }
+        }
+        if (reached) {
+          const pts = [{ x: nx, y: ny, z: nz }];
+          let c = s;
+          while (c) { pts.push({ x: c.x, y: c.y, z: c.z }); c = c.prev >= 0 ? q[c.prev] : null; }
+          pts.reverse();
+          return { ok: true, rods: s.rods + 1, pts };
+        }
+        if (hit) continue;
+        const ns = { x: nx, y: ny, z: nz, dir: nd, rods: s.rods + 1, prev: i };
+        const k = key(ns);
+        if (seen.has(k)) continue;
+        seen.add(k);
+        q.push(ns);
+      }
+    }
+    return { ok: false, rods: 0, pts: [] };
+  }
+
   function buildLevel(level, seed) {
     const rng = mulberry32(seed >>> 0);
     const world = makeWorld(level);
@@ -457,16 +634,23 @@
     const potholes = level <= 2 ? 3 : level <= 4 ? 2 : 1;
     const targetType = level % 2 === 0 ? "pedestal" : "drop";
 
-    const start = { x: world.w * 0.48, y: 3.2, z: 3.2 };
-    const target = { x: world.w * (0.38 + rng() * 0.24), y: world.h - 3.4, z: 2.8, type: targetType };
+    const startX = world.w * 0.48;
+    const entryPit = { x: startX, y: 4.0, z: 1.2 };
+    const start = { x: startX, y: 6.8, z: 3.2 };
+    const maxTx = level <= 2 ? 1.4 : 2.2;
+    let target = {
+      x: clamp(startX + (rng() * 2 - 1) * maxTx, 5, world.w - 5),
+      y: world.h - 3.4,
+      z: 2.8,
+      type: targetType
+    };
 
-    const palette = TYPE_ORDER.slice();
-    // Prefer authentic street mix first
     const mainPref = ["gas", "comms", "water", "electric", "sewer", "reclaimed"];
     const latPref = ["electric", "comms", "water", "gas"];
 
     let lines = [];
-    for (let attempt = 0; attempt < 18; attempt++) {
+    let solved = null;
+    for (let attempt = 0; attempt < 24; attempt++) {
       lines = [];
       const usedY = [];
       const streetSpan = world.street1 - world.street0;
@@ -491,7 +675,6 @@
           revealed: false, hit: false
         });
       }
-      // If mains stack too tightly in depth, nudge
       lines.sort((a, b) => a.z - b.z);
       for (let i = 1; i < lines.length; i++) {
         if (lines[i].kind !== "main") continue;
@@ -502,22 +685,24 @@
       }
 
       const usedX = [];
+      const corridorClear = 4.2;
       for (let i = 0; i < nLats; i++) {
         const typ = latPref[i % latPref.length];
         const T = TYPES[typ];
         let xMark, ok = false;
-        for (let t = 0; t < 12 && !ok; t++) {
+        for (let t = 0; t < 14 && !ok; t++) {
           xMark = 3 + rng() * (world.w - 6);
-          ok = Math.abs(xMark - start.x) > 3.2 && Math.abs(xMark - target.x) > 3.0
+          ok = Math.abs(xMark - start.x) > corridorClear && Math.abs(xMark - target.x) > corridorClear
             && usedX.every(x => Math.abs(x - xMark) > 3.4);
         }
-        if (!ok) xMark = 4 + i * (world.w - 8) / Math.max(1, nLats);
+        if (!ok) xMark = (i % 2 === 0) ? 6.5 : world.w - 6.5;
         usedX.push(xMark);
-        const off = (rng() * 2 - 1) * offScale;
-        const xAct = clamp(xMark + off, 1.4, world.w - 1.4);
+        let xAct = clamp(xMark + (rng() * 2 - 1) * offScale, 1.4, world.w - 1.4);
+        if (Math.abs(xAct - start.x) < 2.2) xAct = start.x + (xAct >= start.x ? 2.2 : -2.2);
+        if (Math.abs(xAct - target.x) < 2.0) xAct = target.x + (xAct >= target.x ? 2.0 : -2.0);
+        xAct = clamp(xAct, 1.4, world.w - 1.4);
         const z = lerp(T.z[0], T.z[1], rng());
-        const fromYard = rng() < 0.5;
-        const y1 = fromYard ? 1.5 : world.street0 + rng() * 3;
+        const y1 = world.street0 + rng() * 2.2;
         const y2 = world.h - 1.2;
         lines.push({
           typ, kind: "lateral",
@@ -528,19 +713,29 @@
         });
       }
 
-      const gapZ = (z) => lineClearanceOk(lines, z, 0.55);
       const depths = [];
-      for (let z = 0.9; z <= 8.2; z += 0.15) if (gapZ(z)) depths.push(z);
+      for (let z = 0.9; z <= 8.2; z += 0.15) if (lineClearanceOk(lines, z, 0.55)) depths.push(z);
       const gapX = lateralsHaveGap(world, lines, 3.0);
-      if (depths.length >= 4 && gapX) {
-        // Pick a comfortable travel depth near 3.5-5 if possible
-        const prefer = depths.filter(z => z >= 3.0 && z <= 6.5);
-        start.z = prefer.length ? prefer[Math.floor(prefer.length / 2)] : depths[Math.floor(depths.length / 2)];
-        break;
-      }
+      if (depths.length < 4 || !gapX) continue;
+      const prefer = depths.filter(z => z >= 3.0 && z <= 6.5);
+      start.z = prefer.length ? prefer[Math.floor(prefer.length / 2)] : depths[Math.floor(depths.length / 2)];
+      if (attempt >= 16) target.x = start.x;
+      solved = solvePath(world, lines, start, target, SAFE_BEND);
+      if (solved.ok) break;
     }
 
-    // Cones and flags
+    if (!solved || !solved.ok) {
+      target.x = start.x;
+      for (const L of lines) {
+        if (L.kind !== "lateral") continue;
+        if (Math.abs(L.ax - start.x) < 2.6) L.ax = start.x + (L.ax >= start.x ? 2.6 : -2.6);
+      }
+      const depths = [];
+      for (let z = 0.9; z <= 8.2; z += 0.15) if (lineClearanceOk(lines, z, 0.55)) depths.push(z);
+      if (depths.length) start.z = depths[Math.floor(depths.length / 2)];
+      solved = solvePath(world, lines, start, target, SAFE_BEND);
+    }
+
     const cones = [
       { x: 2.2, y: world.walk0 - 0.3 },
       { x: world.w - 2.2, y: world.walk0 - 0.3 },
@@ -549,14 +744,14 @@
     ];
 
     return {
-      level, seed, world, job, lines, start, target, potholes, cones,
-      offScale
+      level, seed, world, job, lines, start, target, potholes, cones, entryPit,
+      offScale, solvable: !!(solved && solved.ok), solution: solved
     };
   }
 
   /* ---------- game state ---------- */
   const state = {
-    mode: "title", // title, play, strike, win, lose
+    mode: "title",
     level: 1,
     seed: 1,
     world: null,
@@ -564,9 +759,19 @@
     lines: [],
     start: null,
     target: null,
+    entryPit: null,
     cones: [],
     x: 0, y: 0, z: 0,
+    hx: 0, hy: 1, hz: 0,
     trail: [],
+    rodN: 1,
+    rodProg: 0,
+    rodStartX: 0, rodStartY: 0, rodStartZ: 0,
+    rodStartH: { hx: 0, hy: 1, hz: 0 },
+    bend: 0,
+    peakBend: 0,
+    runPeakBend: 0,
+    warnAt: 0,
     potholesLeft: 0,
     potholeT: 0,
     potholeX: 0,
@@ -579,12 +784,59 @@
     particles: [],
     flash: 0,
     flashColor: "#fff",
-    started: false
+    started: false,
+    introT: 0,
+    introMs: 0,
+    rigCarriage: 0,
+    snapped: false,
+    solvable: false
   };
 
-  function resetRun(level, seed) {
-    const L = buildLevel(level, seed);
+  function headingNow() { return { hx: state.hx, hy: state.hy, hz: state.hz }; }
+
+  function snapshot() {
+    return {
+      x: state.x, y: state.y, z: state.z,
+      hx: state.hx, hy: state.hy, hz: state.hz,
+      rodN: state.rodN, rodProg: state.rodProg, bend: state.bend,
+      rodStartX: state.rodStartX, rodStartY: state.rodStartY, rodStartZ: state.rodStartZ,
+      rodStartH: { hx: state.rodStartH.hx, hy: state.rodStartH.hy, hz: state.rodStartH.hz }
+    };
+  }
+
+  function beginRodAtCurrent() {
+    state.rodStartX = state.x;
+    state.rodStartY = state.y;
+    state.rodStartZ = state.z;
+    state.rodStartH = headingNow();
+    state.rodProg = 0;
+    state.bend = 0;
+    state.peakBend = 0;
+  }
+
+  function endIntro() {
+    if (state.mode !== "intro") return;
+    state.x = state.start.x;
+    state.y = state.start.y;
+    state.z = state.start.z;
+    state.hx = 0; state.hy = 1; state.hz = 0;
+    state.trail = [snapshot()];
+    state.rodN = 1;
+    beginRodAtCurrent();
     state.mode = "play";
+    state.introT = 1;
+    el.skip.classList.remove("show");
+    drillOn(false);
+    stamp("YOUR BORE", "#e8a05c", 700);
+    updateHud();
+  }
+
+  function skipIntro() { endIntro(); }
+
+  function resetRun(level, seed, opts) {
+    opts = opts || {};
+    const L = buildLevel(level, seed);
+    state.mode = opts.skipIntro ? "play" : "intro";
     state.level = level;
     state.seed = seed;
     state.world = L.world;
@@ -592,11 +844,21 @@
     state.lines = L.lines;
     state.start = L.start;
     state.target = L.target;
+    state.entryPit = L.entryPit;
     state.cones = L.cones;
-    state.x = L.start.x;
-    state.y = L.start.y;
-    state.z = L.start.z;
-    state.trail = [{ x: L.start.x, y: L.start.y, z: L.start.z }];
+    state.solvable = L.solvable;
+    const en = vnorm(0.35, 0.72, 0.60);
+    state.x = L.entryPit.x - 2.6;
+    state.y = L.entryPit.y - 1.0;
+    state.z = 0.35;
+    state.hx = en.hx; state.hy = en.hy; state.hz = en.hz;
+    state.trail = [];
+    state.rodN = 1;
+    state.rodProg = 0;
+    state.bend = 0;
+    state.peakBend = 0;
+    state.runPeakBend = 0;
+    state.warnAt = 0;
     state.potholesLeft = L.potholes;
     state.potholeT = 0;
     state.strikes = 0;
@@ -607,19 +869,47 @@
     state.particles = [];
     state.flash = 0;
     state.started = true;
+    state.introT = 0;
+    state.introMs = 0;
+    state.rigCarriage = 0;
+    state.snapped = false;
+    state._introStamp2 = false;
     el.title.classList.remove("show");
     el.how.classList.remove("show");
     el.end.classList.remove("show");
+    if (state.mode === "intro") {
+      el.skip.classList.add("show");
+      stamp("PUSHING ROD", "#ffe566", 900);
+    } else {
+      el.skip.classList.remove("show");
+      state.x = L.start.x; state.y = L.start.y; state.z = L.start.z;
+      state.hx = 0; state.hy = 1; state.hz = 0;
+      beginRodAtCurrent();
+      state.trail = [snapshot()];
+      stamp("YOUR BORE", "#e8a05c", 600);
+    }
     updateHud();
     el.hint.textContent = L.job.name + " — " + L.job.sub;
-    stamp("LOCATES FRESH", "#ffe566", 700);
-    setTimeout(() => { if (state.mode === "play" && state.time < 1.2) stamp("BORE", "#e8a05c", 500); }, 720);
+  }
+
+  function bendClass(p) {
+    if (p >= RED_BEND) return "low";
+    if (p >= YELLOW_BEND) return "hot";
+    return "ok";
   }
 
   function updateHud() {
     el.level.textContent = String(state.level);
     el.timer.textContent = fmtTime(state.time);
     el.depth.textContent = state.started ? state.z.toFixed(1) + "′" : "—";
+    el.rod.textContent = state.started ? String(state.rodN) : "—";
+    if (!state.started) {
+      el.bend.textContent = "—";
+      el.bend.className = "";
+    } else {
+      el.bend.textContent = state.bend.toFixed(0) + "%";
+      el.bend.className = bendClass(state.bend);
+    }
     el.strikes.textContent = state.strikes + "/" + STRIKES_MAX;
     el.strikes.className = state.strikes > 0 ? "low" : "";
     el.pothole.textContent = state.potholesLeft > 0 ? ("Pothole ×" + state.potholesLeft) : "Pothole used";
@@ -693,8 +983,9 @@
     const timeBonus = Math.max(0, Math.round(1600 - state.time * 35));
     const potBonus = state.potholesLeft * 250;
     const clean = state.strikes === 0 ? 500 : 0;
+    const smooth = state.runPeakBend <= SAFE_BEND + 0.05 ? 300 : 0;
     const finish = 1000;
-    return { total: finish + timeBonus + potBonus + clean, timeBonus, potBonus, clean, finish };
+    return { total: finish + timeBonus + potBonus + clean + smooth, timeBonus, potBonus, clean, smooth, finish };
   }
 
   function endWin() {
@@ -707,8 +998,8 @@
     el.endCard.className = "card";
     el.endTitle.textContent = "Bore complete";
     el.endJob.textContent = state.job.name;
-    el.endMsg.textContent = "You tied in at the " + (state.target.type === "pedestal" ? "pedestal" : "house drop") + " in " + fmtTime(state.time) + " with " + state.strikes + " strike" + (state.strikes === 1 ? "" : "s") + ".";
-    el.endScore.textContent = "Score " + sc.total + "  ·  time +" + sc.timeBonus + "  ·  potholes +" + sc.potBonus + (sc.clean ? "  ·  clean +500" : "");
+    el.endMsg.textContent = "You tied in at the " + (state.target.type === "pedestal" ? "pedestal" : "house drop") + " in " + fmtTime(state.time) + " with " + state.strikes + " strike" + (state.strikes === 1 ? "" : "s") + ". Peak bend " + state.runPeakBend.toFixed(0) + "%.";
+    el.endScore.textContent = "Score " + sc.total + "  ·  time +" + sc.timeBonus + "  ·  potholes +" + sc.potBonus + (sc.clean ? "  ·  clean +500" : "") + (sc.smooth ? "  ·  smooth +300" : "");
     el.endPrimary.textContent = state.level < MAX_LEVEL ? "Next job" : "Play again from Lv 1";
     el.endSecondary.textContent = "Replay this job";
     el.end.classList.add("show");
@@ -723,6 +1014,11 @@
       el.endMsg.textContent = "The head came up in the asphalt. That's a whole different kind of paperwork.";
       sfxBreakout();
       stamp("BROKE OUT", "#e07050", 1400);
+    } else if (kind === "snap") {
+      el.endTitle.textContent = "Rod snapped! Bore lost";
+      el.endMsg.textContent = "You put " + state.bend.toFixed(0) + "% of bend in rod " + state.rodN + ". The rating is 10%, and 18% is as far as it'll go.";
+      sfxSnap();
+      stamp("ROD SNAPPED!", "#e07050", 1600);
     } else {
       el.endTitle.textContent = "Line strike!";
       el.endMsg.textContent = line
@@ -732,7 +1028,7 @@
       stamp("LINE STRIKE!", line ? line.color : "#e07050", 1400);
     }
     el.endJob.textContent = state.job.name;
-    el.endScore.textContent = "Time " + fmtTime(state.time) + "  ·  depth " + state.z.toFixed(1) + "′";
+    el.endScore.textContent = "Time " + fmtTime(state.time) + "  ·  depth " + state.z.toFixed(1) + "′  ·  rod " + state.rodN;
     el.endPrimary.textContent = "Try this job again";
     el.endSecondary.textContent = "Back to level 1";
     el.end.classList.add("show");
@@ -769,17 +1065,33 @@
     el.endPrimary.textContent = "Keep boring";
     el.endSecondary.textContent = "Restart job";
     el.end.classList.add("show");
-    // Nudge back off the pipe
-    const dx = state.x - ((line.ax + line.bx) / 2);
-    const dy = state.y - ((line.ay + line.by) / 2);
-    // Push opposite the closest point direction along previous trail
-    if (state.trail.length > 3) {
+    if (state.trail.length > 4) {
       const p = state.trail[state.trail.length - 4];
-      state.x = p.x; state.y = p.y; state.z = p.z;
+      restoreSnap(p);
       state.trail = state.trail.slice(0, -3);
     } else {
       state.y = Math.max(state.start.y, state.y - 2.2);
+      beginRodAtCurrent();
     }
+  }
+
+  function restoreSnap(p) {
+    state.x = p.x; state.y = p.y; state.z = p.z;
+    state.hx = p.hx; state.hy = p.hy; state.hz = p.hz;
+    state.rodN = p.rodN; state.rodProg = p.rodProg; state.bend = p.bend;
+    state.rodStartX = p.rodStartX; state.rodStartY = p.rodStartY; state.rodStartZ = p.rodStartZ;
+    state.rodStartH = { hx: p.rodStartH.hx, hy: p.rodStartH.hy, hz: p.rodStartH.hz };
+  }
+
+  function applySnap() {
+    state.snapped = true;
+    state.shake = 0.7;
+    state.flash = 0.55;
+    state.flashColor = "#e8c070";
+    burst(state.x, state.y, "#e8c070", 36);
+    burst(state.x, state.y, "#7a8a96", 16);
+    updateHud();
+    endLose("snap");
   }
 
   /* ---------- loop ---------- */
@@ -790,7 +1102,10 @@
     lastTs = ts;
     if (stampT && ts > stampT) { el.fx.classList.remove("show"); stampT = 0; }
 
-    if (state.mode === "play") {
+    if (state.mode === "intro") {
+      stepIntro(dt);
+      drillOn(!muted);
+    } else if (state.mode === "play") {
       step(dt);
     } else {
       drillOn(false);
@@ -806,43 +1121,115 @@
     draw();
   }
 
+  function introPose(t) {
+    const pit = state.entryPit, s = state.start;
+    const p0 = { x: pit.x - 2.6, y: pit.y - 1.05, z: 0.32 };
+    const p1 = { x: pit.x - 0.2, y: pit.y - 0.15, z: 0.9 };
+    const p2 = { x: pit.x, y: pit.y + 0.4, z: 1.8 };
+    const p3 = { x: s.x, y: s.y, z: s.z };
+    let a, b, u;
+    if (t < 0.28) { a = p0; b = p1; u = smoothstep(t / 0.28); }
+    else if (t < 0.55) { a = p1; b = p2; u = smoothstep((t - 0.28) / 0.27); }
+    else { a = p2; b = p3; u = smoothstep((t - 0.55) / 0.45); }
+    return { x: lerp(a.x, b.x, u), y: lerp(a.y, b.y, u), z: lerp(a.z, b.z, u) };
+  }
+
+  function stepIntro(dt) {
+    state.introMs += dt * 1000;
+    const t = clamp(state.introMs / INTRO_MS, 0, 1);
+    state.introT = t;
+    state.rigCarriage = smoothstep(clamp(t / 0.7, 0, 1));
+    const p = introPose(t);
+    const prev = { x: state.x, y: state.y, z: state.z };
+    state.x = p.x; state.y = p.y; state.z = p.z;
+    const dx = state.x - prev.x, dy = state.y - prev.y, dz = state.z - prev.z;
+    if (vlen(dx, dy, dz) > 0.002) {
+      const n = vnorm(dx, dy, dz);
+      state.hx = n.hx; state.hy = n.hy; state.hz = n.hz;
+    }
+    if (state.trail.length === 0 || dist2(state.trail[state.trail.length - 1].x, state.trail[state.trail.length - 1].y, state.x, state.y) > 0.12 * 0.12) {
+      state.trail.push(snapshot());
+    }
+    if (t > 0.62 && t < 0.72 && !state._introStamp2) {
+      state._introStamp2 = true;
+      stamp("HEAD IN", "#e8a05c", 700);
+    }
+    updateHud();
+    if (t >= 1) endIntro();
+  }
+
+  function steerAxes() {
+    let ix = input.steerX + (input.right ? 1 : 0) - (input.left ? 1 : 0);
+    let iz = input.steerZ + (input.down ? 1 : 0) - (input.up ? 1 : 0);
+    ix = clamp(ix, -1, 1);
+    iz = clamp(iz, -1, 1);
+    return { ix, iz };
+  }
+
   function step(dt) {
     state.time += dt;
-    let vx = 0, vy = 0, vz = 0;
-    const steer = 7.2;
-    const climb = 3.1;
-    const crawl = 4.6;
-    if (input.left) vx -= steer;
-    if (input.right) vx += steer;
-    if (input.up) vz -= climb;
-    if (input.down) vz += climb;
-    if (input.bore) vy += crawl;
-    if (input.reverse) vy -= crawl * 0.7;
-    const moving = input.bore || input.reverse;
-    drillOn(moving && !muted);
+    const movingFwd = input.bore && !input.reverse;
+    const movingBack = input.reverse && !input.bore;
+    drillOn((movingFwd || movingBack) && !muted);
 
-    const nx = clamp(state.x + vx * dt, 1.15, state.world.w - 1.15);
-    const ny = clamp(state.y + vy * dt, 1.1, state.world.h - 1.1);
-    const nz = clamp(state.z + vz * dt, 0.18, 8.7);
+    if (movingBack) {
+      pullBack(CRAWL * 0.7 * dt);
+    } else if (movingFwd) {
+      const { ix, iz } = steerAxes();
+      const load = clamp((state.bend - 10) / 8, 0, 1);
+      const rate = TURN_RATE * (1 - 0.28 * load);
+      if (ix || iz) {
+        let h = headingNow();
+        if (ix) h = yawBy(h, ix * rate * dt);
+        if (iz) h = pitchBy(h, iz * rate * dt);
+        h = clampHeading(h);
+        state.hx = h.hx; state.hy = h.hy; state.hz = h.hz;
+      }
+      const dist = CRAWL * dt;
+      const nx = clamp(state.x + state.hx * dist, 1.15, state.world.w - 1.15);
+      const ny = clamp(state.y + state.hy * dist, 1.1, state.world.h - 1.1);
+      const nz = clamp(state.z + state.hz * dist, 0.18, 8.7);
 
-    if (inStreet(nx, ny) && !inPit(nx, ny, state.start) && !inPit(nx, ny, state.target) && nz < 0.45) {
+      state.bend = bendPct(state.rodStartH, headingNow());
+      if (state.bend > state.peakBend) state.peakBend = state.bend;
+      if (state.bend > state.runPeakBend) state.runPeakBend = state.bend;
+      if (state.bend >= YELLOW_BEND && state.warnAt < YELLOW_BEND) { state.warnAt = YELLOW_BEND; sfxWarn(); }
+      if (state.bend >= RED_BEND && state.warnAt < RED_BEND) { state.warnAt = RED_BEND; sfxWarn(); }
+
+      if (state.bend >= SNAP_BEND) {
+        state.x = nx; state.y = ny; state.z = nz;
+        applySnap();
+        return;
+      }
+
+      if (inStreet(nx, ny) && !inPit(nx, ny, state.entryPit) && !inPit(nx, ny, state.target) && nz < 0.45) {
+        state.x = nx; state.y = ny; state.z = nz;
+        applyStrike(null, "breakout");
+        return;
+      }
+
+      const hit = hitTest(nx, ny, nz);
+      if (hit && !hit.hit) {
+        state.x = nx; state.y = ny; state.z = nz;
+        applyStrike(hit, "line");
+        return;
+      }
+
       state.x = nx; state.y = ny; state.z = nz;
-      applyStrike(null, "breakout");
-      return;
-    }
+      state.rodProg += dist;
+      while (state.rodProg >= ROD_LEN) {
+        state.rodProg -= ROD_LEN;
+        state.rodN += 1;
+        beginRodAtCurrent();
+        state.warnAt = 0;
+        sfxRod();
+      }
 
-    const hit = hitTest(nx, ny, nz);
-    if (hit && !hit.hit) {
-      state.x = nx; state.y = ny; state.z = nz;
-      applyStrike(hit, "line");
-      return;
-    }
-
-    state.x = nx; state.y = ny; state.z = nz;
-    const last = state.trail[state.trail.length - 1];
-    if (!last || dist2(last.x, last.y, state.x, state.y) > 0.18 * 0.18) {
-      state.trail.push({ x: state.x, y: state.y, z: state.z });
-      if (state.trail.length > 600) state.trail.shift();
+      const last = state.trail[state.trail.length - 1];
+      if (!last || dist2(last.x, last.y, state.x, state.y) > 0.18 * 0.18) {
+        state.trail.push(snapshot());
+        if (state.trail.length > 700) state.trail.shift();
+      }
     }
 
     if (inPit(state.x, state.y, state.target) && state.y >= state.target.y - 1.6) {
@@ -850,6 +1237,34 @@
       return;
     }
     updateHud();
+  }
+
+  function pullBack(dist) {
+    let left = dist;
+    while (left > 0.0001 && state.trail.length > 1) {
+      const a = state.trail[state.trail.length - 2];
+      const b = state.trail[state.trail.length - 1];
+      const seg = vlen(b.x - a.x, b.y - a.y, b.z - a.z);
+      if (seg < 1e-4) { state.trail.pop(); continue; }
+      if (left >= seg) {
+        left -= seg;
+        state.trail.pop();
+        restoreSnap(a);
+      } else {
+        const t = left / seg;
+        state.x = b.x + (a.x - b.x) * t;
+        state.y = b.y + (a.y - b.y) * t;
+        state.z = b.z + (a.z - b.z) * t;
+        state.hx = b.hx; state.hy = b.hy; state.hz = b.hz;
+        state.rodN = b.rodN;
+        state.rodProg = Math.max(0, b.rodProg - left);
+        state.rodStartX = b.rodStartX; state.rodStartY = b.rodStartY; state.rodStartZ = b.rodStartZ;
+        state.rodStartH = { hx: b.rodStartH.hx, hy: b.rodStartH.hy, hz: b.rodStartH.hz };
+        state.bend = bendPct(state.rodStartH, headingNow());
+        b.x = state.x; b.y = state.y; b.z = state.z; b.rodProg = state.rodProg; b.bend = state.bend;
+        left = 0;
+      }
+    }
   }
 
   /* ---------- render ---------- */
@@ -867,7 +1282,7 @@
   function camera() {
     const W = canvas.clientWidth, H = canvas.clientHeight;
     const world = state.world || makeWorld(1);
-    const gauge = 46;
+    const gauge = 52;
     const pad = 6;
     const sx = (W - pad * 2 - gauge) / world.w;
     const sy = (H - pad * 2) / world.h;
@@ -961,8 +1376,9 @@
 
     // house or pedestal at target
     drawTarget(cam);
-    drawPit(cam, state.start, true);
+    if (state.entryPit) drawPit(cam, state.entryPit, true);
     drawPit(cam, state.target, false);
+    if (state.entryPit) drawRig(cam);
 
     // cones
     for (const c of state.cones) drawCone(cam, c.x, c.y);
@@ -998,26 +1414,7 @@
       ctx.stroke();
     }
 
-    // trail
-    if (state.trail.length > 1) {
-      ctx.beginPath();
-      ctx.strokeStyle = "#4a3424";
-      ctx.lineWidth = Math.max(3, HEAD_R * 2.4 * cam.s);
-      ctx.lineCap = "round"; ctx.lineJoin = "round";
-      for (let i = 0; i < state.trail.length; i++) {
-        const p = state.trail[i];
-        i ? ctx.lineTo(cam.X(p.x), cam.Y(p.y)) : ctx.moveTo(cam.X(p.x), cam.Y(p.y));
-      }
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.strokeStyle = "#7a8a96";
-      ctx.lineWidth = Math.max(1.5, HEAD_R * 1.2 * cam.s);
-      for (let i = 0; i < state.trail.length; i++) {
-        const p = state.trail[i];
-        i ? ctx.lineTo(cam.X(p.x), cam.Y(p.y)) : ctx.moveTo(cam.X(p.x), cam.Y(p.y));
-      }
-      ctx.stroke();
-    }
+    drawTrail(cam);
 
     // particles
     for (const p of state.particles) {
@@ -1029,17 +1426,16 @@
       ctx.globalAlpha = 1;
     }
 
-    // head
+    if (state.mode === "intro") drawIntroRod(cam);
     drawHead(cam);
-
-    // depth gauge
     drawGauge(cam);
+    drawStress(cam);
 
     // job label
     ctx.font = "bold 11px Arial";
     ctx.fillStyle = "rgba(232,213,192,0.85)";
     ctx.textAlign = "left";
-    ctx.fillText(state.job.name, cam.ox + 4, 14);
+    ctx.fillText(state.job.name, cam.ox + 4, 62);
 
     if (state.flash > 0) {
       ctx.fillStyle = state.flashColor;
@@ -1064,7 +1460,7 @@
 
   function drawPit(cam, pit, isStart) {
     const x = cam.X(pit.x), y = cam.Y(pit.y);
-    const r = 2.05 * cam.s;
+    const r = 1.7 * cam.s;
     ctx.beginPath();
     ctx.arc(x, y, r + 3, 0, Math.PI * 2);
     ctx.fillStyle = "#6b542e";
@@ -1077,18 +1473,127 @@
     ctx.lineWidth = 2;
     ctx.stroke();
     ctx.fillStyle = isStart ? "#e8a05c" : "#8fe07a";
-    ctx.font = "bold " + Math.max(8, cam.s * 0.7) + "px Arial";
+    ctx.font = "bold " + Math.max(8, cam.s * 0.65) + "px Arial";
     ctx.textAlign = "center";
-    ctx.fillText(isStart ? "PIT" : "TIE-IN", x, y - r - 4);
+    if (isStart) ctx.fillText("PIT", x + r + 10, y - r + 6);
+    else ctx.fillText("TIE-IN", x, y - r - 4);
+  }
 
-    if (isStart) {
-      // tiny drill rig
-      ctx.fillStyle = "#c4783a";
-      ctx.fillRect(x - r - 8, y - 6, 8, 12);
-      ctx.fillStyle = "#2a2018";
-      ctx.fillRect(x - r - 6, y - 16, 3, 10);
+
+  function drawRig(cam) {
+    const pit = state.entryPit;
+    const cx = cam.X(pit.x - 2.55);
+    const cy = cam.Y(pit.y - 0.15);
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.fillStyle = "#2a2420";
+    ctx.fillRect(-22, -10, 38, 7);
+    ctx.fillRect(-22, 8, 38, 7);
+    ctx.fillStyle = "#4a4036";
+    for (let i = 0; i < 5; i++) {
+      ctx.fillRect(-20 + i * 8, -10, 3, 7);
+      ctx.fillRect(-20 + i * 8, 8, 3, 7);
+    }
+    ctx.fillStyle = "#d4a017";
+    ctx.fillRect(-16, -8, 30, 16);
+    ctx.strokeStyle = "#7a5a10";
+    ctx.lineWidth = 1.2;
+    ctx.strokeRect(-16, -8, 30, 16);
+    ctx.fillStyle = "#3a2a14";
+    ctx.fillRect(-14, -6, 11, 12);
+    ctx.fillStyle = "#7ec8e8";
+    ctx.globalAlpha = 0.55;
+    ctx.fillRect(-12, -4, 7, 8);
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = "#6a6860";
+    ctx.fillRect(-20, 14, 4, 6);
+    ctx.fillRect(10, 14, 4, 6);
+    const boomAng = -0.72;
+    ctx.save();
+    ctx.translate(10, 0);
+    ctx.rotate(boomAng);
+    ctx.fillStyle = "#5a5e64";
+    ctx.fillRect(0, -4, 42, 8);
+    ctx.fillStyle = "#8a9098";
+    ctx.fillRect(2, -2.4, 38, 2);
+    ctx.fillRect(2, 0.4, 38, 2);
+    const car = 4 + 22 * (state.mode === "intro" ? state.rigCarriage : 0.15);
+    ctx.fillStyle = "#c4783a";
+    ctx.fillRect(car, -6, 12, 12);
+    ctx.fillStyle = "#2a2018";
+    ctx.fillRect(car + 3, -8, 6, 3);
+    ctx.fillStyle = "#b8b0a4";
+    ctx.fillRect(car - 10, -1.5, 10, 3);
+    ctx.restore();
+    if (state.mode === "intro" || state.mode === "play") {
+      const blink = (performance.now() / 280) % 1 < 0.45;
+      ctx.fillStyle = blink ? "#ff3030" : "#5a1010";
+      ctx.beginPath();
+      ctx.arc(-12, -9, 2.1, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.fillStyle = "#1a1410";
+    ctx.font = "bold 7px Arial";
+    ctx.textAlign = "center";
+    ctx.fillText("HDD", -1, 3);
+    ctx.restore();
+  }
+
+  function drawIntroRod(cam) {
+    if (!state.entryPit) return;
+    const pit = state.entryPit;
+    const bx = pit.x - 1.15, by = pit.y - 0.55;
+    ctx.save();
+    ctx.strokeStyle = "#9aa3ac";
+    ctx.lineWidth = Math.max(2, 0.18 * cam.s);
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.moveTo(cam.X(bx), cam.Y(by));
+    ctx.lineTo(cam.X(state.x), cam.Y(state.y));
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawTrail(cam) {
+    if (state.trail.length < 2) return;
+    ctx.beginPath();
+    ctx.strokeStyle = "#4a3424";
+    ctx.lineWidth = Math.max(3, HEAD_R * 2.4 * cam.s);
+    ctx.lineCap = "round"; ctx.lineJoin = "round";
+    for (let i = 0; i < state.trail.length; i++) {
+      const p = state.trail[i];
+      i ? ctx.lineTo(cam.X(p.x), cam.Y(p.y)) : ctx.moveTo(cam.X(p.x), cam.Y(p.y));
+    }
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.strokeStyle = state.snapped ? "#a87840" : "#7a8a96";
+    ctx.lineWidth = Math.max(1.5, HEAD_R * 1.2 * cam.s);
+    for (let i = 0; i < state.trail.length; i++) {
+      const p = state.trail[i];
+      i ? ctx.lineTo(cam.X(p.x), cam.Y(p.y)) : ctx.moveTo(cam.X(p.x), cam.Y(p.y));
+    }
+    ctx.stroke();
+    let lastN = 1;
+    for (const p of state.trail) {
+      if (p.rodN !== lastN) {
+        lastN = p.rodN;
+        ctx.beginPath();
+        ctx.fillStyle = "#c8b49c";
+        ctx.arc(cam.X(p.x), cam.Y(p.y), Math.max(1.6, 0.16 * cam.s), 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+    if (state.snapped) {
+      ctx.beginPath();
+      ctx.strokeStyle = "#e07050";
+      ctx.lineWidth = 2;
+      const x = cam.X(state.x), y = cam.Y(state.y);
+      ctx.moveTo(x - 8, y - 8); ctx.lineTo(x + 8, y + 8);
+      ctx.moveTo(x + 8, y - 8); ctx.lineTo(x - 8, y + 8);
+      ctx.stroke();
     }
   }
+
 
   function drawTarget(cam) {
     const t = state.target;
@@ -1228,31 +1733,33 @@
   function drawHead(cam) {
     const x = cam.X(state.x), y = cam.Y(state.y);
     const r = Math.max(5, HEAD_R * 2.1 * cam.s);
-    // shadow
+    const screenAng = Math.atan2(-state.hy, state.hx);
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(screenAng + Math.PI / 2);
     ctx.beginPath();
-    ctx.arc(x + 1, y + 2, r, 0, Math.PI * 2);
+    ctx.arc(1, 2, r, 0, Math.PI * 2);
     ctx.fillStyle = "rgba(0,0,0,0.4)";
     ctx.fill();
-    // body
-    const g = ctx.createRadialGradient(x - 2, y - 2, 1, x, y, r);
+    const g = ctx.createRadialGradient(-2, -2, 1, 0, 0, r);
     g.addColorStop(0, "#e8d5c0");
     g.addColorStop(0.5, "#b08a58");
     g.addColorStop(1, "#5a3a18");
     ctx.beginPath();
-    ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.arc(0, 0, r, 0, Math.PI * 2);
     ctx.fillStyle = g;
     ctx.fill();
-    ctx.strokeStyle = "#ffe566";
+    ctx.strokeStyle = state.bend >= RED_BEND ? "#e07050" : state.bend >= YELLOW_BEND ? "#f0c040" : "#ffe566";
     ctx.lineWidth = 2;
     ctx.stroke();
-    // bit facing up (forward)
     ctx.fillStyle = "#2a2018";
     ctx.beginPath();
-    ctx.moveTo(x, y - r - 5);
-    ctx.lineTo(x + 5, y - r + 2);
-    ctx.lineTo(x - 5, y - r + 2);
+    ctx.moveTo(0, -r - 5);
+    ctx.lineTo(5, -r + 2);
+    ctx.lineTo(-5, -r + 2);
     ctx.closePath();
     ctx.fill();
+    ctx.restore();
     ctx.fillStyle = "#ffe566";
     ctx.font = "bold 8px Arial";
     ctx.textAlign = "center";
@@ -1312,13 +1819,66 @@
     }
   }
 
+  function drawStress(cam) {
+    const x = 8, y = 20, w = Math.min(168, cam.W - 70), h = 13;
+    ctx.fillStyle = "rgba(20,16,12,0.82)";
+    ctx.fillRect(x - 2, y - 13, w + 36, h + 28);
+    ctx.strokeStyle = "#c4783a";
+    ctx.lineWidth = 1.2;
+    ctx.strokeRect(x - 2, y - 13, w + 36, h + 28);
+    ctx.fillStyle = "#a89078";
+    ctx.font = "bold 8px Arial";
+    ctx.textAlign = "left";
+    ctx.fillText("ROD STRESS", x, y - 3);
+    const maxP = 20;
+    ctx.fillStyle = "#2a211a";
+    ctx.fillRect(x, y + 2, w, h);
+    const xAt = (p) => x + (p / maxP) * w;
+    ctx.fillStyle = "rgba(143,224,122,0.35)";
+    ctx.fillRect(xAt(0), y + 2, xAt(SAFE_BEND) - xAt(0), h);
+    ctx.fillStyle = "rgba(240,192,64,0.4)";
+    ctx.fillRect(xAt(SAFE_BEND), y + 2, xAt(RED_BEND) - xAt(SAFE_BEND), h);
+    ctx.fillStyle = "rgba(224,112,80,0.45)";
+    ctx.fillRect(xAt(RED_BEND), y + 2, xAt(SNAP_BEND) - xAt(RED_BEND), h);
+    ctx.strokeStyle = "#e8d5c0";
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(xAt(SAFE_BEND), y + 2);
+    ctx.lineTo(xAt(SAFE_BEND), y + 2 + h);
+    ctx.moveTo(xAt(SNAP_BEND), y + 2);
+    ctx.lineTo(xAt(SNAP_BEND), y + 2 + h);
+    ctx.stroke();
+    ctx.fillStyle = "#8a7a68";
+    ctx.font = "7px Arial";
+    ctx.textAlign = "center";
+    ctx.fillText("10%", xAt(SAFE_BEND), y + h + 12);
+    ctx.fillText("18%", xAt(SNAP_BEND), y + h + 12);
+    if (state.started) {
+      const p = clamp(state.bend, 0, maxP);
+      const px = xAt(p);
+      const col = state.bend >= RED_BEND ? "#e07050" : state.bend >= YELLOW_BEND ? "#f0c040" : "#8fe07a";
+      ctx.fillStyle = col;
+      ctx.beginPath();
+      ctx.moveTo(px, y);
+      ctx.lineTo(px + 5, y + 2 + h / 2);
+      ctx.lineTo(px, y + 4 + h);
+      ctx.lineTo(px - 5, y + 2 + h / 2);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = col;
+      ctx.font = "bold 9px Arial";
+      ctx.textAlign = "left";
+      ctx.fillText(state.bend.toFixed(0) + "%", x + w + 4, y + 12);
+    }
+  }
+
   function drawIdle(W, H) {
     ctx.fillStyle = "#241c16";
     ctx.fillRect(0, 0, W, H);
     ctx.fillStyle = "#e8a05c";
     ctx.font = "bold 18px Arial";
     ctx.textAlign = "center";
-    ctx.fillText("Under the Street", W / 2, H / 2 - 8);
+    ctx.fillText("Under the Street v2", W / 2, H / 2 - 8);
     ctx.fillStyle = "#a89078";
     ctx.font = "12px Arial";
     ctx.fillText("Press Start the bore", W / 2, H / 2 + 16);
@@ -1378,26 +1938,45 @@
     if (q.get("seed")) return Number(q.get("seed")) || 1;
     return (Math.random() * 1e9) | 0;
   }
-  function startGame(level, seed) {
+  function startGame(level, seed, opts) {
     ensureAudio();
-    resetRun(clamp(level, 1, MAX_LEVEL), seed >>> 0);
+    state._introStamp2 = false;
+    resetRun(clamp(level, 1, MAX_LEVEL), seed >>> 0, opts || {});
+  }
+
+  function setBendToward(pct) {
+    const mag = Math.sin(Math.min(pct, 22) / 100);
+    const h = applyDeflect(state.rodStartH, 1, 0, mag);
+    state.hx = h.hx; state.hy = h.hy; state.hz = h.hz;
+    state.bend = bendPct(state.rodStartH, headingNow());
+    if (state.bend > state.peakBend) state.peakBend = state.bend;
+    if (state.bend > state.runPeakBend) state.runPeakBend = state.bend;
+    updateHud();
+    return state.bend;
   }
 
   window.__DIG__ = {
-    start(level, seed) { startGame(level || 1, seed == null ? 811117 : seed); },
+    version: VERSION,
+    start(level, seed, opts) { startGame(level || 1, seed == null ? 811117 : seed, opts); },
+    skipIntro,
     state() {
       return {
+        version: VERSION,
         mode: state.mode, level: state.level, seed: state.seed,
         x: state.x, y: state.y, z: state.z, time: state.time,
+        hx: state.hx, hy: state.hy, hz: state.hz,
+        rodN: state.rodN, rodProg: state.rodProg, bend: state.bend,
+        peakBend: state.peakBend, runPeakBend: state.runPeakBend,
         strikes: state.strikes, potholesLeft: state.potholesLeft,
         potholeT: state.potholeT, job: state.job && state.job.name,
+        introT: state.introT, snapped: state.snapped, solvable: state.solvable,
         lines: (state.lines || []).map(L => ({
           typ: L.typ, kind: L.kind, z: L.z, letter: L.letter, label: L.label,
           ax: L.ax, ay: L.ay, bx: L.bx, by: L.by,
           mx1: L.mx1, my1: L.my1, mx2: L.mx2, my2: L.my2,
           revealed: L.revealed, hit: L.hit
         })),
-        target: state.target, start: state.start
+        target: state.target, start: state.start, entryPit: state.entryPit
       };
     },
     pothole() { return tryPothole(); },
@@ -1406,11 +1985,22 @@
       if (x != null) state.x = x;
       if (y != null) state.y = y;
       if (z != null) state.z = z;
+      beginRodAtCurrent();
+    },
+    setBend: setBendToward,
+    forceSnap() {
+      if (state.mode === "intro") endIntro();
+      setBendToward(19);
+      applySnap();
     },
     strikeDemo() {
-      startGame(1, 811117);
+      startGame(1, 811117, { skipIntro: true });
       const L = state.lines[0];
       if (L) applyStrike(L, "line");
+    },
+    solve(level, seed) {
+      const L = buildLevel(level || 1, seed == null ? 811117 : seed);
+      return { solvable: L.solvable, rods: L.solution && L.solution.rods, pts: L.solution && L.solution.pts && L.solution.pts.length, job: L.job.name, start: L.start, target: L.target };
     }
   };
 
@@ -1420,7 +2010,7 @@
 
   const q = new URLSearchParams(location.search);
   if (q.get("autostart") === "1") {
-    startGame(Number(q.get("level")) || 1, Number(q.get("seed")) || 811117);
+    startGame(Number(q.get("level")) || 1, Number(q.get("seed")) || 811117, { skipIntro: q.get("skipIntro") === "1" });
   }
 })();
 </script>
