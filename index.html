@@ -6,8 +6,8 @@
 <meta name="theme-color" content="#1a1410">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="game-version" content="3">
-<title>Under the Street v3</title>
+<meta name="game-version" content="4">
+<title>Under the Street v4</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231a1410'/%3E%3Cpolygon points='16,4 22,28 16,24 10,28' fill='%23e8a05c'/%3E%3C/svg%3E">
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
@@ -84,27 +84,19 @@
     display: flex; justify-content: center; align-items: center;
     gap: 16px; margin-top: 8px;
   }
-  .dpad {
+  .actions {
     display: grid;
-    grid-template-columns: 54px 54px 54px;
-    grid-template-rows: 54px 54px 54px;
-    gap: 5px;
-    flex-shrink: 0;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    width: 100%;
+    max-width: 360px;
   }
-  .dpad .sp { visibility: hidden; }
-  .dpad button {
-    width: 54px; height: 54px; font-size: 1.2rem; padding: 0;
-    display: flex; align-items: center; justify-content: center;
-  }
-  .up { grid-column: 2; grid-row: 1; }
-  .left { grid-column: 1; grid-row: 2; }
-  .right { grid-column: 3; grid-row: 2; }
-  .down { grid-column: 2; grid-row: 3; }
-  .actions { display: flex; flex-direction: column; gap: 8px; min-width: 132px; }
   .actions button { width: 100%; min-height: 58px; font-size: 0.92rem; }
-  #boreBtn { color: #ffe566; border-color: #ffe566; background: #4a3a10; }
+  #spinBtn { color: #8fe07a; border-color: #6aaa58; background: #1e2e18; }
+  #spinBtn.held { background: #2a4a22; }
+  #boreBtn { color: #ffe566; border-color: #ffe566; background: #4a3a10; grid-column: 2; grid-row: 1; }
   #boreBtn.held { background: #6a5418; }
-  #potholeBtn { color: #8fe07a; border-color: #6aaa58; }
+  #potholeBtn { color: #8fe07a; border-color: #6aaa58; grid-column: 1 / span 2; }
   #potholeBtn:disabled { color: #6e5a46; border-color: #3d2e22; background: transparent; }
   .hint { margin-top: 5px; font-size: 0.68rem; color: #a89078; max-width: 440px; text-align: center; line-height: 1.35; }
   .overlay {
@@ -135,8 +127,6 @@
   .job { color: #e8d5c0; font-weight: 700; }
   .scoreline { color: #ffe566; font-weight: 700; font-size: 0.95rem; margin: 4px 0 10px; }
   @media (max-height: 700px) {
-    .dpad { grid-template-columns: 46px 46px 46px; grid-template-rows: 46px 46px 46px; gap: 4px; }
-    .dpad button { width: 46px; height: 46px; }
     .actions button { min-height: 50px; }
     h1 { font-size: 0.95rem; }
   }
@@ -144,12 +134,13 @@
 </head>
 <body>
   <header>
-    <h1>Under the Street <span class="ver">v3</span></h1>
+    <h1>Under the Street <span class="ver">v4</span></h1>
     <div class="stats">
       <div>Lv <b id="level">1</b></div>
       <div>Time <b id="timer">0:00</b></div>
       <div>Depth <b id="depth">—</b></div>
       <div>Rod <b id="rod">—</b></div>
+      <div>Face <b id="face">12</b></div>
       <div>Bend <b id="bend">—</b></div>
       <div>Strikes <b id="strikes">0/2</b></div>
     </div>
@@ -165,25 +156,17 @@
     <button type="button" id="skipBtn">Skip</button>
   </div>
   <div class="controls">
-    <div class="dpad">
-      <div class="sp"></div>
-      <button type="button" class="up" id="btnUp" aria-label="Shallower">U</button>
-      <div class="sp"></div>
-      <button type="button" class="left" id="btnLeft" aria-label="Left">L</button>
-      <button type="button" class="right" id="btnRight" aria-label="Right">R</button>
-      <div class="sp"></div>
-      <button type="button" class="down" id="btnDown" aria-label="Deeper">D</button>
-    </div>
     <div class="actions">
+      <button type="button" id="spinBtn">HOLD SPIN</button>
       <button type="button" id="boreBtn">HOLD BORE</button>
       <button type="button" id="potholeBtn">Pothole</button>
     </div>
   </div>
-  <p class="hint" id="hint">Hold BORE to push rod. L/R steers, U/D changes pitch. About 10% bend per rod is the rating — 18% snaps it.</p>
+  <p class="hint" id="hint">Set the clock face on the locator, then HOLD BORE to steer that way. HOLD SPIN to go straight. 12 is up, 6 is down, 3 is right, 9 is left. About 10% bend per rod is the rating — 18% snaps it.</p>
 
   <div class="overlay show" id="titleOverlay">
     <div class="card" id="titleCard">
-      <h2>Under the Street <span class="ver">v3</span></h2>
+      <h2>Under the Street <span class="ver">v4</span></h2>
       <p>Steer a bore head from the pit to the far side without hitting a utility. Paint and flags show the marks — the real line can sit up to <b style="color:#e8d5c0">2 feet</b> off, and marks don't tell you the depth.</p>
       <div class="legend">
         <div><i style="background:#e31321"></i>Red — Electric</div>
@@ -193,7 +176,7 @@
         <div><i style="background:#12a85a"></i>Green — Sewer</div>
         <div><i style="background:#9b3de0"></i>Purple — Reclaimed</div>
       </div>
-      <p>Each 10-foot rod can take about <b style="color:#8fe07a">10%</b> of bend (1 foot of deflection). You can push it, but <b style="color:#e07050">18%</b> snaps the rod and the bore is lost. Storm inlets are visible at the curb — the concrete box is solid, so pull back and steer around. Pothole a line when you're unsure. Two strikes and the job's a wrap.</p>
+      <p>Steer like a real HDD locator: set the <b style="color:#8fe07a">clock face</b> (12 is up, 6 is down, 3 is right, 9 is left) and push rod. Hold <b style="color:#8fe07a">SPIN</b> to rotate and go straight. Each 10-foot rod can take about <b style="color:#8fe07a">10%</b> of bend (1 foot of deflection). You can push it, but <b style="color:#e07050">18%</b> snaps the rod and the bore is lost. Storm inlets are visible at the curb — pull back and steer around. Two strikes and the job's a wrap.</p>
       <button type="button" id="howBtn">How to play</button>
       <button type="button" id="startBtn">Start the bore</button>
     </div>
@@ -203,8 +186,8 @@
     <div class="card">
       <h2>How to play</h2>
       <p style="text-align:left">
-        <b style="color:#e8d5c0">Hold BORE</b> (or Space) to push rod. The head follows the string — you can't sidestep. Arrow keys or the pad: <b style="color:#e8d5c0">L/R</b> steers, <b style="color:#e8d5c0">U/D</b> changes pitch. On a phone, drag on the map like a joystick while boring. <b style="color:#e8d5c0">Z</b> pulls back along the hole.<br><br>
-        Mains run with the street — you have to go over or under them. Laterals run toward the house — plan the steer early, because each rod only takes about 10% of grade change (1 foot in 10). The stress gauge goes green, then yellow, then red. Hold a hard turn too long and you'll hear it: <b style="color:#e07050">18% snaps a rod</b> and the bore is lost.<br><br>
+        <b style="color:#e8d5c0">Hold BORE</b> (or Space) to push rod. The head follows the string — you can't sidestep. Set the bit face on the <b style="color:#8fe07a">clock dial</b> by the rig (tap or drag, or use <b style="color:#e8d5c0">Q/E</b> and the arrows). <b style="color:#8fe07a">12</b> is up (shallower), <b style="color:#8fe07a">6</b> is down, <b style="color:#8fe07a">3</b> is hard right, <b style="color:#8fe07a">9</b> is hard left. 1–2 is right and up a little, 4–5 is right and down, 10–11 is left and up, 7–8 is left and down. <b style="color:#e8d5c0">Hold SPIN</b> (or S) while you bore to rotate and go straight, the way a crew does on the locator. <b style="color:#e8d5c0">Z</b> pulls back along the hole.<br><br>
+        Mains run with the street — you have to go over or under them. Laterals run toward the house — plan the steer early, because each rod only takes about 10% of grade change (1 foot in 10). The stress gauge goes green, then yellow, then red. Hold a hard face too long and you'll hear it: <b style="color:#e07050">18% snaps a rod</b> and the bore is lost.<br><br>
         <b style="color:#8fe07a">Pothole</b> (or P) cuts a small hole and shows the exact position and depth of nearby lines for 3 seconds. Uses are limited.<br><br>
         Storm drain inlets (catch basins) sit at the curb and are visible from the start. The concrete box goes down several feet and will stop the head — that is not a utility strike. Pull back (Z) and steer around; from job 2 on, you usually cannot bore a straight line to the far pit.<br><br>
         Don't break out in the roadway. Come up in the far pit — a house drop or a pedestal.
@@ -251,7 +234,7 @@
   const POTHOLE_R = 9;
   const POTHOLE_T = 3.0;
   const MAX_OFF = 2.0;
-  const VERSION = "3.0";
+  const VERSION = "4.0";
   const ROD_LEN = 10;
   const SAFE_BEND = 10;
   const YELLOW_BEND = 10;
@@ -269,10 +252,12 @@
     timer: document.getElementById("timer"),
     depth: document.getElementById("depth"),
     rod: document.getElementById("rod"),
+    face: document.getElementById("face"),
     bend: document.getElementById("bend"),
     strikes: document.getElementById("strikes"),
     pothole: document.getElementById("potholeBtn"),
     bore: document.getElementById("boreBtn"),
+    spin: document.getElementById("spinBtn"),
     hint: document.getElementById("hint"),
     mute: document.getElementById("muteBtn"),
     fx: document.getElementById("fxLabel"),
@@ -327,17 +312,39 @@
     const d = clamp(vdot(a, b), -1, 1);
     return 100 * Math.sqrt(Math.max(0, 1 - d * d));
   }
-  function yawBy(h, ang) {
-    const c = Math.cos(ang), s = Math.sin(ang);
-    return { hx: h.hx * c + h.hy * s, hy: h.hy * c - h.hx * s, hz: h.hz };
+  // Tool-face basis in the plane perpendicular to the bore.
+  // "Up" is shallower (toward the surface, -z). "Right" is sky × heading,
+  // so a +x world turn when the head is pointed up the street.
+  // Built this way so clock 3 and 9 (and 1/11, 2/10, …) are exact mirrors.
+  function steerBasis(dir) {
+    const skyX = 0, skyY = 0, skyZ = -1;
+    let rx = skyY * dir.hz - skyZ * dir.hy;
+    let ry = skyZ * dir.hx - skyX * dir.hz;
+    let rz = skyX * dir.hy - skyY * dir.hx;
+    let rL = Math.hypot(rx, ry, rz);
+    if (rL < 1e-6) { rx = 1; ry = 0; rz = 0; rL = 1; }
+    rx /= rL; ry /= rL; rz /= rL;
+    let ux = dir.hy * rz - dir.hz * ry;
+    let uy = dir.hz * rx - dir.hx * rz;
+    let uz = dir.hx * ry - dir.hy * rx;
+    const uL = Math.hypot(ux, uy, uz) || 1;
+    ux /= uL; uy /= uL; uz /= uL;
+    return { right: { hx: rx, hy: ry, hz: rz }, up: { hx: ux, hy: uy, hz: uz } };
   }
-  function pitchBy(h, ang) {
-    const horiz = Math.hypot(h.hx, h.hy) || 1e-9;
-    const c = Math.cos(ang), s = Math.sin(ang);
-    const nh = horiz * c - h.hz * s;
-    const nz = horiz * s + h.hz * c;
-    const sc = nh / horiz;
-    return vnorm(h.hx * sc, h.hy * sc, nz);
+  // Rotate heading by `angle` radians toward a clock hour (12=up, 3=right, 6=down, 9=left).
+  function steerByFace(dir, hour, angle) {
+    if (!angle) return { hx: dir.hx, hy: dir.hy, hz: dir.hz };
+    const phi = (((hour % 12) + 12) % 12) * (Math.PI / 6);
+    const b = steerBasis(dir);
+    const sr = Math.sin(phi), su = Math.cos(phi);
+    const ax = su * b.up.hx + sr * b.right.hx;
+    const ay = su * b.up.hy + sr * b.right.hy;
+    const az = su * b.up.hz + sr * b.right.hz;
+    const c = Math.cos(angle), s = Math.sin(angle);
+    return clampHeading(vnorm(dir.hx * c + ax * s, dir.hy * c + ay * s, dir.hz * c + az * s));
+  }
+  function clampHour(h) {
+    return ((Math.round(h) - 1) % 12 + 12) % 12 + 1;
   }
   function clampHeading(h) {
     let n = vnorm(h.hx, h.hy, h.hz);
@@ -423,7 +430,7 @@
   function sfxWarn() { beep(340, 0.08, "square", 0.05); }
 
   /* ---------- input ---------- */
-  const input = { left: false, right: false, up: false, down: false, bore: false, reverse: false, steerX: 0, steerZ: 0 };
+  const input = { bore: false, reverse: false, spin: false, faceCCW: false, faceCW: false };
   function bindHold(node, set) {
     const on = (e) => { e.preventDefault(); set(true); };
     const off = (e) => { e.preventDefault(); set(false); };
@@ -432,11 +439,44 @@
     node.addEventListener("pointerleave", (e) => { if (e.buttons === 0) set(false); });
     node.addEventListener("contextmenu", (e) => e.preventDefault());
   }
-  bindHold(document.getElementById("btnLeft"), v => input.left = v);
-  bindHold(document.getElementById("btnRight"), v => input.right = v);
-  bindHold(document.getElementById("btnUp"), v => input.up = v);
-  bindHold(document.getElementById("btnDown"), v => input.down = v);
   bindHold(el.bore, v => { input.bore = v; el.bore.classList.toggle("held", v); });
+  bindHold(el.spin, v => { input.spin = v; el.spin.classList.toggle("held", v); });
+
+  function setFace(hour) {
+    const h = clampHour(hour);
+    if (state.face !== h) {
+      state.face = h;
+      beep(620, 0.03, "square", 0.03);
+    }
+    updateHud();
+    return state.face;
+  }
+  function stepFace(dir) {
+    return setFace(state.face + (dir < 0 ? -1 : 1));
+  }
+
+  function eventToCanvas(e) {
+    const r = canvas.getBoundingClientRect();
+    const sx = (r.width || 1) / (canvas.clientWidth || 1);
+    const sy = (r.height || 1) / (canvas.clientHeight || 1);
+    return { x: (e.clientX - r.left) / sx, y: (e.clientY - r.top) / sy };
+  }
+  function hitDialAt(p) {
+    const d = dialLayout(camera());
+    if (!d) return null;
+    const dx = p.x - d.cx, dy = p.y - d.cy;
+    if (dx * dx + dy * dy <= (d.r + 12) * (d.r + 12)) return d;
+    return null;
+  }
+  function setFaceFromPoint(p, d) {
+    const dx = p.x - d.cx, dy = p.y - d.cy;
+    if (Math.hypot(dx, dy) < d.r * 0.18) return; // ignore dead center
+    let ang = Math.atan2(dx, -dy); // 0 at 12, clockwise positive
+    if (ang < 0) ang += Math.PI * 2;
+    let hour = Math.round(ang / (Math.PI / 6)) % 12;
+    if (hour === 0) hour = 12;
+    setFace(hour);
+  }
 
   window.addEventListener("keydown", (e) => {
     if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", " "].includes(e.key)) e.preventDefault();
@@ -444,47 +484,57 @@
       skipIntro();
       return;
     }
+    if (e.repeat && (e.key === "q" || e.key === "Q" || e.key === "e" || e.key === "E"
+        || e.key === "ArrowLeft" || e.key === "ArrowRight" || e.key === "ArrowUp" || e.key === "ArrowDown"
+        || e.key === "a" || e.key === "A" || e.key === "d" || e.key === "D")) {
+      // OS repeat is fine for stepping the clock
+    }
     if (e.key === " " || e.key === "Shift") { input.bore = true; el.bore.classList.add("held"); }
-    if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") input.left = true;
-    if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") input.right = true;
-    if (e.key === "ArrowUp" || e.key === "w" || e.key === "W") input.up = true;
-    if (e.key === "ArrowDown" || e.key === "s" || e.key === "S") input.down = true;
+    if (e.key === "s" || e.key === "S") { input.spin = true; el.spin.classList.add("held"); }
+    if (e.key === "q" || e.key === "Q" || e.key === "ArrowLeft" || e.key === "a" || e.key === "A" || e.key === "ArrowUp") {
+      input.faceCCW = true;
+      if (!e.repeat || true) stepFace(-1);
+    }
+    if (e.key === "e" || e.key === "E" || e.key === "ArrowRight" || e.key === "d" || e.key === "D" || e.key === "ArrowDown") {
+      input.faceCW = true;
+      if (!e.repeat || true) stepFace(1);
+    }
     if (e.key === "z" || e.key === "Z" || e.key === "Control") input.reverse = true;
     if (e.key === "p" || e.key === "P") tryPothole();
     if (e.key === "m" || e.key === "M") toggleMute();
   });
   window.addEventListener("keyup", (e) => {
     if (e.key === " " || e.key === "Shift") { input.bore = false; el.bore.classList.remove("held"); }
-    if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") input.left = false;
-    if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") input.right = false;
-    if (e.key === "ArrowUp" || e.key === "w" || e.key === "W") input.up = false;
-    if (e.key === "ArrowDown" || e.key === "s" || e.key === "S") input.down = false;
+    if (e.key === "s" || e.key === "S") { input.spin = false; el.spin.classList.remove("held"); }
+    if (e.key === "q" || e.key === "Q" || e.key === "ArrowLeft" || e.key === "a" || e.key === "A" || e.key === "ArrowUp") input.faceCCW = false;
+    if (e.key === "e" || e.key === "E" || e.key === "ArrowRight" || e.key === "d" || e.key === "D" || e.key === "ArrowDown") input.faceCW = false;
     if (e.key === "z" || e.key === "Z" || e.key === "Control") input.reverse = false;
   });
 
-  let pointerId = null, stickX = 0, stickY = 0;
+  let pointerId = null, dialDrag = false;
   canvas.addEventListener("pointerdown", (e) => {
     if (state.mode === "intro") { skipIntro(); return; }
-    if (state.mode !== "play") return;
-    pointerId = e.pointerId;
-    stickX = e.clientX; stickY = e.clientY;
-    input.bore = true; el.bore.classList.add("held");
-    canvas.setPointerCapture(e.pointerId);
+    if (state.mode !== "play" && state.mode !== "title") return;
+    const p = eventToCanvas(e);
+    const d = hitDialAt(p);
+    if (d) {
+      pointerId = e.pointerId;
+      dialDrag = true;
+      setFaceFromPoint(p, d);
+      canvas.setPointerCapture(e.pointerId);
+      e.preventDefault();
+    }
   });
   canvas.addEventListener("pointermove", (e) => {
-    if (e.pointerId !== pointerId || state.mode !== "play") return;
-    const dx = e.clientX - stickX, dy = e.clientY - stickY;
-    const dead = 12, span = 46;
-    const ax = Math.abs(dx) < dead ? 0 : (dx - Math.sign(dx) * dead) / span;
-    const ay = Math.abs(dy) < dead ? 0 : (dy - Math.sign(dy) * dead) / span;
-    input.steerX = clamp(ax, -1, 1);
-    input.steerZ = clamp(ay, -1, 1);
+    if (e.pointerId !== pointerId || !dialDrag) return;
+    const p = eventToCanvas(e);
+    const d = dialLayout(camera());
+    if (d) setFaceFromPoint(p, d);
   });
   function endPtr(e) {
     if (e.pointerId !== pointerId) return;
     pointerId = null;
-    input.bore = false; el.bore.classList.remove("held");
-    input.steerX = 0; input.steerZ = 0;
+    dialDrag = false;
   }
   canvas.addEventListener("pointerup", endPtr);
   canvas.addEventListener("pointercancel", endPtr);
@@ -573,14 +623,11 @@
   }
 
   function sampleActions(maxSin) {
-    const acts = [{ ux: 0, uz: 0, mag: 0 }];
+    // Player can set any of 12 faces, or spin (straight), or steer only part of a rod.
+    const acts = [{ hour: 12, mag: 0 }];
     const rings = [0.45 * maxSin, 0.75 * maxSin, maxSin];
-    const steps = 12;
     for (const mag of rings) {
-      for (let i = 0; i < steps; i++) {
-        const a = (i / steps) * Math.PI * 2;
-        acts.push({ ux: Math.cos(a), uz: Math.sin(a), mag });
-      }
+      for (let h = 1; h <= 12; h++) acts.push({ hour: h, mag });
     }
     return acts;
   }
@@ -632,7 +679,7 @@
       if (s.rods >= maxRods) continue;
       for (let a = 0; a < acts.length; a++) {
         const act = acts[a];
-        const nd = applyDeflect(s.dir, act.ux, act.uz, act.mag);
+        const nd = act.mag === 0 ? s.dir : steerByFace(s.dir, act.hour, Math.asin(clamp(act.mag, 0, 0.999)));
         if (bendPct(s.dir, nd) > maxBend + 0.05) continue;
         let nx = s.x, ny = s.y, nz = s.z, hit = false, reached = false;
         const steps = 8, stepL = ROD_LEN / steps;
@@ -907,6 +954,8 @@
     cones: [],
     inlets: [],
     jamT: 0,
+    face: 12,
+    spinAng: 0,
     x: 0, y: 0, z: 0,
     hx: 0, hy: 1, hz: 0,
     trail: [],
@@ -994,6 +1043,8 @@
     state.cones = L.cones;
     state.inlets = L.inlets || [];
     state.jamT = 0;
+    state.face = 12;
+    state.spinAng = 0;
     state.solvable = L.solvable;
     const en = vnorm(0.35, 0.72, 0.60);
     state.x = L.entryPit.x - 2.6;
@@ -1051,6 +1102,10 @@
     el.timer.textContent = fmtTime(state.time);
     el.depth.textContent = state.started ? state.z.toFixed(1) + "′" : "—";
     el.rod.textContent = state.started ? String(state.rodN) : "—";
+    if (el.face) {
+      el.face.textContent = !state.started ? "—" : (input.spin ? "SPIN" : String(state.face));
+      el.face.className = input.spin ? "ok" : "";
+    }
     if (!state.started) {
       el.bend.textContent = "—";
       el.bend.className = "";
@@ -1258,6 +1313,7 @@
     } else {
       drillOn(false);
     }
+    if (input.spin && state.mode !== "play") state.spinAng += dt * 8.5;
     if (state.shake > 0) state.shake = Math.max(0, state.shake - dt * 2.2);
     if (state.flash > 0) state.flash = Math.max(0, state.flash - dt * 1.8);
     if (state.potholeT > 0) state.potholeT = Math.max(0, state.potholeT - dt);
@@ -1307,31 +1363,23 @@
     if (t >= 1) endIntro();
   }
 
-  function steerAxes() {
-    let ix = input.steerX + (input.right ? 1 : 0) - (input.left ? 1 : 0);
-    let iz = input.steerZ + (input.down ? 1 : 0) - (input.up ? 1 : 0);
-    ix = clamp(ix, -1, 1);
-    iz = clamp(iz, -1, 1);
-    return { ix, iz };
-  }
-
   function step(dt) {
     state.time += dt;
     const movingFwd = input.bore && !input.reverse;
     const movingBack = input.reverse && !input.bore;
+    const spinning = input.spin;
+    if (spinning) state.spinAng += dt * 8.5;
     drillOn((movingFwd || movingBack) && !muted);
 
     if (movingBack) {
       pullBack(CRAWL * 0.7 * dt);
     } else if (movingFwd) {
-      const { ix, iz } = steerAxes();
-      const load = clamp((state.bend - 10) / 8, 0, 1);
-      const rate = TURN_RATE * (1 - 0.28 * load);
-      if (ix || iz) {
-        let h = headingNow();
-        if (ix) h = yawBy(h, ix * rate * dt);
-        if (iz) h = pitchBy(h, iz * rate * dt);
-        h = clampHeading(h);
+      // Spin / rotate averages the bent housing and the head goes straight.
+      // Otherwise the current clock face is the steer direction, at one combined rate.
+      if (!spinning) {
+        const load = clamp((state.bend - 10) / 8, 0, 1);
+        const rate = TURN_RATE * (1 - 0.28 * load);
+        const h = steerByFace(headingNow(), state.face, rate * dt);
         state.hx = h.hx; state.hy = h.hy; state.hz = h.hz;
       }
       const dist = CRAWL * dt;
@@ -1596,6 +1644,7 @@
     drawHead(cam);
     drawGauge(cam);
     drawStress(cam);
+    drawFaceDial(cam);
 
     // job label
     ctx.font = "bold 11px Arial";
@@ -2049,6 +2098,39 @@
     };
   }
 
+  function dialLayout(cam) {
+    const entry = pitScreenBox(cam, state.entryPit, 8);
+    const exit = pitScreenBox(cam, state.target, 16);
+    const s = stressLayout(cam);
+    const stress = { x: s.x - 2, y: s.y - 13, w: s.boxW, h: s.boxH };
+    const minR = 32, maxR = 46;
+    function pack(cx, cy, r) {
+      return { cx, cy, r, x: cx - r - 2, y: cy - r - 12, w: r * 2 + 4, h: r * 2 + 16 };
+    }
+    function ov(a, b) {
+      if (!a || !b) return false;
+      return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+    }
+    function ok(d) {
+      if (d.x < 2 || d.y < 2 || d.x + d.w > cam.W - cam.gauge - 2 || d.y + d.h > cam.H - 2) return false;
+      if (ov(d, entry) || ov(d, exit) || ov(d, stress)) return false;
+      return true;
+    }
+    const candidates = [];
+    if (entry) {
+      const room = Math.max(0, entry.x - 8);
+      const r = Math.min(maxR, Math.max(minR, room / 2));
+      const cx = 6 + r;
+      const cy = entry.y + entry.h * 0.58;
+      candidates.push(pack(cx, cy, r));
+      candidates.push(pack(cx, cam.H - r - 10, r));
+      candidates.push(pack(cx, Math.max(r + 16, entry.y - r - 6), r));
+    }
+    candidates.push(pack(6 + 36, cam.H - 8 - 36, 36));
+    for (const d of candidates) if (ok(d)) return d;
+    return pack(4 + minR, cam.H - 4 - minR, minR);
+  }
+
   function stressLayout(cam) {
     // Compact card: the bend % sits in the title row so the bar can be narrower
     // and tuck into the near-yard grass beside the rig, never over the exit pit.
@@ -2175,13 +2257,104 @@
     }
   }
 
+  function drawFaceDial(cam) {
+    const d = dialLayout(cam);
+    if (!d) return;
+    const cx = d.cx, cy = d.cy, r = d.r;
+    const spinning = !!input.spin;
+    const hour = state.face || 12;
+    const faceAng = ((hour % 12) / 12) * Math.PI * 2; // 0 at 12, clockwise
+    const needleAng = spinning ? state.spinAng : faceAng;
+
+    ctx.save();
+    // bezel
+    ctx.beginPath();
+    ctx.arc(cx, cy, r + 2.5, 0, Math.PI * 2);
+    ctx.fillStyle = "rgba(20,16,12,0.9)";
+    ctx.fill();
+    ctx.strokeStyle = "#c4783a";
+    ctx.lineWidth = 1.6;
+    ctx.stroke();
+    // lcd face
+    ctx.beginPath();
+    ctx.arc(cx, cy, r - 1, 0, Math.PI * 2);
+    ctx.fillStyle = "#10180f";
+    ctx.fill();
+    // active wedge
+    if (!spinning) {
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.arc(cx, cy, r - 3, faceAng - Math.PI / 12 - Math.PI / 2, faceAng + Math.PI / 12 - Math.PI / 2, false);
+      ctx.closePath();
+      ctx.fillStyle = "rgba(143,224,122,0.22)";
+      ctx.fill();
+    }
+    // ticks + hour numbers at 12,3,6,9
+    for (let h = 0; h < 12; h++) {
+      const a = (h / 12) * Math.PI * 2 - Math.PI / 2;
+      const major = h % 3 === 0;
+      const r0 = r - (major ? 10 : 6);
+      const r1 = r - 3;
+      ctx.strokeStyle = major ? "#8fe07a" : "#4a6a42";
+      ctx.lineWidth = major ? 1.6 : 1;
+      ctx.beginPath();
+      ctx.moveTo(cx + Math.cos(a) * r0, cy + Math.sin(a) * r0);
+      ctx.lineTo(cx + Math.cos(a) * r1, cy + Math.sin(a) * r1);
+      ctx.stroke();
+    }
+    ctx.fillStyle = "#8fe07a";
+    ctx.font = "bold " + Math.max(8, Math.round(r * 0.22)) + "px Arial";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    const numR = r - 16;
+    ctx.fillText("12", cx, cy - numR);
+    ctx.fillText("3", cx + numR, cy);
+    ctx.fillText("6", cx, cy + numR);
+    ctx.fillText("9", cx - numR, cy);
+
+    // needle / bit-face pointer
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(needleAng);
+    ctx.fillStyle = spinning ? "#f0c040" : "#8fe07a";
+    ctx.beginPath();
+    ctx.moveTo(0, -(r - 8));
+    ctx.lineTo(4, 0);
+    ctx.lineTo(0, 6);
+    ctx.lineTo(-4, 0);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+
+    // center readout
+    ctx.beginPath();
+    ctx.arc(cx, cy, Math.max(11, r * 0.34), 0, Math.PI * 2);
+    ctx.fillStyle = "#0a120a";
+    ctx.fill();
+    ctx.strokeStyle = spinning ? "#f0c040" : "#8fe07a";
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
+    ctx.fillStyle = spinning ? "#f0c040" : "#8fe07a";
+    ctx.font = "bold " + Math.max(10, Math.round(r * 0.36)) + "px Arial";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(spinning ? "SPIN" : String(hour), cx, cy + 0.5);
+
+    // caption
+    ctx.fillStyle = "#a89078";
+    ctx.font = "bold 8px Arial";
+    ctx.textBaseline = "alphabetic";
+    ctx.fillText("FACE", cx, cy - r - 4);
+    ctx.restore();
+  }
+
   function drawIdle(W, H) {
     ctx.fillStyle = "#241c16";
     ctx.fillRect(0, 0, W, H);
     ctx.fillStyle = "#e8a05c";
     ctx.font = "bold 18px Arial";
     ctx.textAlign = "center";
-    ctx.fillText("Under the Street v3", W / 2, H / 2 - 8);
+    ctx.fillText("Under the Street v4", W / 2, H / 2 - 8);
     ctx.fillStyle = "#a89078";
     ctx.font = "12px Arial";
     ctx.fillText("Press Start the bore", W / 2, H / 2 + 16);
@@ -2249,13 +2422,67 @@
 
   function setBendToward(pct) {
     const mag = Math.sin(Math.min(pct, 22) / 100);
-    const h = applyDeflect(state.rodStartH, 1, 0, mag);
+    const h = steerByFace(state.rodStartH, 3, Math.asin(clamp(mag, 0, 0.999)));
     state.hx = h.hx; state.hy = h.hy; state.hz = h.hz;
     state.bend = bendPct(state.rodStartH, headingNow());
     if (state.bend > state.peakBend) state.peakBend = state.bend;
     if (state.bend > state.runPeakBend) state.runPeakBend = state.bend;
     updateHud();
     return state.bend;
+  }
+
+  function simulateSteer(hour, seconds, dt, start) {
+    start = start || { x: 0, y: 0, z: 5, hx: 0, hy: 1, hz: 0 };
+    let dir = { hx: start.hx, hy: start.hy, hz: start.hz };
+    let x = start.x, y = start.y, z = start.z;
+    const startH = { hx: dir.hx, hy: dir.hy, hz: dir.hz };
+    const n = Math.max(1, Math.round(seconds / dt));
+    for (let i = 0; i < n; i++) {
+      dir = steerByFace(dir, hour, TURN_RATE * dt);
+      x += dir.hx * CRAWL * dt;
+      y += dir.hy * CRAWL * dt;
+      z += dir.hz * CRAWL * dt;
+    }
+    return { x, y, z, dir, bend: bendPct(startH, dir), hour, steps: n };
+  }
+  function steerMirrorTest(seconds, dt) {
+    seconds = seconds == null ? 8 / CRAWL : seconds;
+    dt = dt || 1 / 60;
+    const pairs = [[3, 9], [1, 11], [2, 10], [4, 8], [5, 7]];
+    const rows = [];
+    let ok = true;
+    const tol = 1e-6;
+    for (const [a, b] of pairs) {
+      const A = simulateSteer(a, seconds, dt);
+      const B = simulateSteer(b, seconds, dt);
+      const row = {
+        hours: [a, b],
+        A: { x: A.x, y: A.y, z: A.z, bend: A.bend, hx: A.dir.hx, hy: A.dir.hy, hz: A.dir.hz },
+        B: { x: B.x, y: B.y, z: B.z, bend: B.bend, hx: B.dir.hx, hy: B.dir.hy, hz: B.dir.hz },
+        errX: Math.abs(A.x + B.x),
+        errY: Math.abs(A.y - B.y),
+        errZ: Math.abs(A.z - B.z),
+        errBend: Math.abs(A.bend - B.bend)
+      };
+      row.ok = row.errX < tol && row.errY < tol && row.errZ < tol && row.errBend < tol;
+      if (!row.ok) ok = false;
+      rows.push(row);
+    }
+    const U = simulateSteer(12, seconds, dt);
+    const D = simulateSteer(6, seconds, dt);
+    const ud = {
+      hours: [12, 6],
+      A: { x: U.x, y: U.y, z: U.z, bend: U.bend },
+      B: { x: D.x, y: D.y, z: D.z, bend: D.bend },
+      errX: Math.abs(U.x - D.x),
+      errY: Math.abs(U.y - D.y),
+      errZ: Math.abs((U.z - 5) + (D.z - 5)),
+      errBend: Math.abs(U.bend - D.bend)
+    };
+    ud.ok = ud.errX < tol && ud.errY < tol && ud.errZ < tol && ud.errBend < tol;
+    if (!ud.ok) ok = false;
+    rows.push(ud);
+    return { ok, seconds, dt, rows };
   }
 
   window.__DIG__ = {
@@ -2274,6 +2501,8 @@
         potholeT: state.potholeT, job: state.job && state.job.name,
         introT: state.introT, snapped: state.snapped, solvable: state.solvable,
         jamT: state.jamT,
+        face: state.face,
+        spin: input.spin,
         inlets: (state.inlets || []).map(I => ({
           x: I.x, y: I.y, w: I.w, d: I.d, z1: I.z1, curb: I.curb,
           pipe: I.pipe ? { ax: I.pipe.ax, ay: I.pipe.ay, bx: I.pipe.bx, by: I.pipe.by, z: I.pipe.z, r: I.pipe.r } : null
@@ -2288,7 +2517,14 @@
       };
     },
     pothole() { return tryPothole(); },
-    setInput(map) { Object.assign(input, map || {}); },
+    setInput(map) {
+      Object.assign(input, map || {});
+      if (el.bore) el.bore.classList.toggle("held", !!input.bore);
+      if (el.spin) el.spin.classList.toggle("held", !!input.spin);
+      updateHud();
+    },
+    setFace(hour) { return setFace(hour); },
+    steerMirror(seconds, dt) { return steerMirrorTest(seconds, dt); },
     setPos(x, y, z) {
       if (x != null) state.x = x;
       if (y != null) state.y = y;
@@ -2327,18 +2563,23 @@
       const exitPit = pitScreenBox(cam, state.target, 16);
       const entryPit = pitScreenBox(cam, state.entryPit, 8);
       const depth = { x: cam.W - 54, y: 20, w: 52, h: cam.H - 36 };
+      const d = dialLayout(cam);
+      const dial = d ? { x: d.x, y: d.y, w: d.w, h: d.h, cx: d.cx, cy: d.cy, r: d.r } : null;
       function ov(a, b) {
         if (!a || !b) return false;
         return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
       }
       return {
         viewport: { w: cam.W, h: cam.H },
-        stress, job, exitPit, entryPit, depth,
+        stress, job, exitPit, entryPit, depth, dial,
         overlaps: {
           stressExit: ov(stress, exitPit),
           jobExit: ov(job, exitPit),
           depthExit: ov(depth, exitPit),
-          stressEntry: ov(stress, entryPit)
+          stressEntry: ov(stress, entryPit),
+          dialExit: ov(dial, exitPit),
+          dialEntry: ov(dial, entryPit),
+          dialStress: ov(dial, stress)
         }
       };
     }
